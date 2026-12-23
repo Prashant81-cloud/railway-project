@@ -31,10 +31,11 @@ def _pyannote_available() -> bool:
 
 
 def is_diarization_model_loaded() -> bool:
-    if settings.diarization_engine.lower() == "lightweight":
+    engine = settings.diarization_engine.lower()
+    if engine in ("bhashini", "lightweight"):
         return True
     if not _pyannote_available():
-        return True  # Automatic lightweight acoustic fallback is ready
+        return True  # Automatic cloud/lightweight fallback is ready
     return _diarization_pipeline is not None
 
 
@@ -124,7 +125,27 @@ def diarize_prepared_audio(file_path: Path) -> DiarizationResponse:
     except AsrServiceError as exc:
         raise DiarizationServiceError(exc.message, status_code=exc.status_code) from exc
 
-    if settings.diarization_engine.lower() == "lightweight" or not _pyannote_available():
+    engine = settings.diarization_engine.lower()
+
+    if engine == "bhashini" or (engine != "lightweight" and not _pyannote_available()):
+        if settings.bhashini_api_key.strip():
+            from app.services.bhashini_diarization import (
+                BhashiniDiarizationError,
+                diarize_with_bhashini,
+            )
+
+            try:
+                return diarize_with_bhashini(file_path)
+            except BhashiniDiarizationError:
+                # Fall back to local lightweight acoustic diarization if Bhashini times out
+                from app.services.lightweight_diarization import diarize_lightweight
+
+                return diarize_lightweight(file_path)
+        from app.services.lightweight_diarization import diarize_lightweight
+
+        return diarize_lightweight(file_path)
+
+    if engine == "lightweight" or not _pyannote_available():
         from app.services.lightweight_diarization import diarize_lightweight
 
         return diarize_lightweight(file_path)

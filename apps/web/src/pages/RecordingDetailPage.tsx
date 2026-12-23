@@ -19,6 +19,7 @@ import { ExtractionPanel } from "../components/ExtractionPanel";
 import { ProcessingStatusBadge } from "../components/ProcessingStatusBadge";
 import { StatusBadge } from "../components/StatusBadge";
 import { TransactionsPanel } from "../components/TransactionsPanel";
+import { useLanguage } from "../context/LanguageContext";
 import {
   getRecordingDiarization,
   startRecordingDiarization,
@@ -73,6 +74,7 @@ function formatTimestamp(seconds: number): string {
 
 export function RecordingDetailPage() {
   const { id } = useParams<{ id: string }>();
+  const { lang, t } = useLanguage();
   const navigate = useNavigate();
   const audioRef = useRef<HTMLAudioElement>(null);
 
@@ -177,6 +179,7 @@ export function RecordingDetailPage() {
     try {
       const result = await startRecordingTranscription(recording._id, {
         forceRetry,
+        language: lang,
       });
       setTranscribeMessage(result.message);
       const updatedEnvelope = await getRecordingTranscription(recording._id);
@@ -414,7 +417,7 @@ export function RecordingDetailPage() {
             className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-800"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            Back to Recordings
+            {t("rd.back")}
           </Link>
           <div className="flex flex-wrap items-center gap-2.5">
             <h2 className="text-xl font-semibold text-slate-900">
@@ -433,7 +436,7 @@ export function RecordingDetailPage() {
             className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <Cpu className="h-4 w-4" />
-            {preparing ? "Preparing Audio..." : "Prepare Audio"}
+            {preparing ? t("rd.preparing") : t("rd.prepare")}
           </button>
           <button
             type="button"
@@ -447,7 +450,7 @@ export function RecordingDetailPage() {
             className="inline-flex items-center gap-1.5 rounded-md bg-slate-900 px-3.5 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <FileText className="h-4 w-4" />
-            {transcribing ? "Transcribing..." : "Transcribe Audio"}
+            {transcribing ? t("rd.transcribing") : t("rd.transcribe")}
           </button>
           <button
             type="button"
@@ -461,7 +464,7 @@ export function RecordingDetailPage() {
             className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <Users className="h-4 w-4" />
-            {diarizing ? "Identifying..." : "Identify Speakers"}
+            {diarizing ? t("rd.identifying") : t("rd.identify")}
           </button>
           <button
             type="button"
@@ -475,7 +478,7 @@ export function RecordingDetailPage() {
             className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <ListTree className="h-4 w-4" />
-            {extracting ? "Extracting..." : "Extract Operational Events"}
+            {extracting ? t("rd.extracting") : t("rd.extract")}
           </button>
           <button
             type="button"
@@ -489,7 +492,7 @@ export function RecordingDetailPage() {
             className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <GitBranch className="h-4 w-4" />
-            {reconstructing ? "Reconstructing..." : "Reconstruct Transactions"}
+            {reconstructing ? t("rd.reconstructing") : t("rd.reconstruct")}
           </button>
           <button
             type="button"
@@ -497,7 +500,7 @@ export function RecordingDetailPage() {
             className="inline-flex items-center gap-1.5 rounded-md border border-red-200 bg-white px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-50"
           >
             <Trash2 className="h-4 w-4" />
-            Delete
+            {t("rd.delete")}
           </button>
         </div>
       </div>
@@ -519,11 +522,10 @@ export function RecordingDetailPage() {
       <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-xs">
         <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
           <Volume2 className="h-4 w-4 text-slate-600" />
-          <span>Original Audio Playback</span>
+          <span>{t("rd.audioTitle")}</span>
         </div>
         <p className="mt-1 text-xs text-slate-500">
-          Streamed securely from backend storage with HTTP byte-range seeking.
-          Original recording is preserved unchanged.
+          {t("rd.audioSub")}
         </p>
         <audio
           ref={audioRef}
@@ -542,16 +544,16 @@ export function RecordingDetailPage() {
           <div className="flex items-center gap-2.5">
             <FileText className="h-4 w-4 text-slate-600" />
             <h3 className="text-sm font-semibold text-slate-900">
-              Speech-to-Text Transcript (Raw ASR Output)
+              {t("rd.transcriptTitle")}
             </h3>
             {transcriptionStatus === "COMPLETED" && (
-              <StatusBadge variant="compliant" label="Completed" />
+              <StatusBadge variant="compliant" label={t("rd.completed")} />
             )}
             {transcriptionStatus === "PROCESSING" && (
-              <StatusBadge variant="loading" label="Transcribing" />
+              <StatusBadge variant="loading" label={t("rd.transcribing")} />
             )}
             {transcriptionStatus === "FAILED" && (
-              <StatusBadge variant="deviation" label="Failed" />
+              <StatusBadge variant="deviation" label={t("rd.failed")} />
             )}
             {transcriptionStatus === "NOT_STARTED" && (
               <StatusBadge variant="review" label="Not Started" />

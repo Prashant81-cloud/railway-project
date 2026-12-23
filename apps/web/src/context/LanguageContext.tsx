@@ -169,6 +169,29 @@ const TRANSLATIONS: Record<string, { en: string; hi: string }> = {
   "set.col.entity": { en: "Entity", hi: "इकाई" },
   "set.col.result": { en: "Result", hi: "परिणाम" },
   "set.col.reason": { en: "Reason", hi: "कारण" },
+
+  // Recording Detail
+  "rd.back": { en: "Back to Recordings", hi: "रिकॉर्डिंग्स पर वापस जाएँ" },
+  "rd.prepare": { en: "Prepare Audio", hi: "ऑडियो तैयार करें" },
+  "rd.preparing": { en: "Preparing Audio...", hi: "ऑडियो तैयार हो रहा है..." },
+  "rd.transcribe": { en: "Transcribe Audio", hi: "ऑडियो ट्रांसक्राइब करें" },
+  "rd.transcribing": { en: "Transcribing...", hi: "ट्रांसक्रिप्शन जारी..." },
+  "rd.identify": { en: "Identify Speakers", hi: "स्पीकर पहचानें" },
+  "rd.identifying": { en: "Identifying...", hi: "पहचान जारी..." },
+  "rd.extract": { en: "Extract Operational Events", hi: "परिचालन घटनाएँ निकालें" },
+  "rd.extracting": { en: "Extracting...", hi: "निष्कर्षण जारी..." },
+  "rd.reconstruct": { en: "Reconstruct Transactions", hi: "ट्रांज़ैक्शन पुनर्निर्मित करें" },
+  "rd.reconstructing": { en: "Reconstructing...", hi: "पुनर्निर्माण जारी..." },
+  "rd.delete": { en: "Delete", hi: "हटाएँ" },
+  "rd.audioTitle": { en: "Original Audio Playback", hi: "मूल ऑडियो प्लेबैक" },
+  "rd.audioSub": {
+    en: "Streamed securely from backend storage with HTTP byte-range seeking. Original recording is preserved unchanged.",
+    hi: "बैकएंड स्टोरेज से सुरक्षित रूप से स्ट्रीम किया गया। मूल रिकॉर्डिंग अपरिवर्तित सुरक्षित है।",
+  },
+  "rd.transcriptTitle": { en: "Speech-to-Text Transcript (Raw ASR Output)", hi: "स्पीच-टू-टेक्स्ट ट्रांसक्रिप्ट (मूल ASR आउटपुट)" },
+  "rd.rerun": { en: "Re-run Transcription", hi: "पुनः ट्रांसक्राइब करें" },
+  "rd.completed": { en: "Completed", hi: "पूर्ण" },
+  "rd.failed": { en: "Failed", hi: "विफल" },
 };
 
 interface LanguageContextValue {

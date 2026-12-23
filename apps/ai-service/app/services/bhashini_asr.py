@@ -121,7 +121,31 @@ def _chunk_wav_on_silence(
     return chunks
 
 
-def _call_bhashini_asr(wav_bytes: bytes) -> str:
+_SERVICE_BY_LANGUAGE: dict[str, str] = {
+    "en": "ai4bharat/whisper-medium-en--gpu--t4",
+    "hi": "ai4bharat/conformer-hi-gpu--t4",
+}
+
+
+def _resolve_language_and_service(
+    source_language: Optional[str],
+) -> tuple[str, str]:
+    lang = (source_language or settings.bhashini_source_language or "en").strip().lower()
+    if lang not in _SERVICE_BY_LANGUAGE:
+        lang = settings.bhashini_source_language.strip().lower() or "en"
+    if source_language and lang in _SERVICE_BY_LANGUAGE:
+        return lang, _SERVICE_BY_LANGUAGE[lang]
+    service_id = settings.bhashini_asr_service_id or _SERVICE_BY_LANGUAGE.get(
+        lang, _SERVICE_BY_LANGUAGE["en"]
+    )
+    return lang, service_id
+
+
+def _call_bhashini_asr(
+    wav_bytes: bytes,
+    source_language: str,
+    service_id: str,
+) -> str:
     b64_audio = base64.b64encode(wav_bytes).decode("utf-8")
     payload = json.dumps(
         {
@@ -129,10 +153,8 @@ def _call_bhashini_asr(wav_bytes: bytes) -> str:
                 {
                     "taskType": "asr",
                     "config": {
-                        "language": {
-                            "sourceLanguage": settings.bhashini_source_language
-                        },
-                        "serviceId": settings.bhashini_asr_service_id,
+                        "language": {"sourceLanguage": source_language},
+                        "serviceId": service_id,
                         "audioFormat": "wav",
                         "samplingRate": 16000,
                     },
@@ -184,6 +206,7 @@ def _call_bhashini_asr(wav_bytes: bytes) -> str:
 def transcribe_with_bhashini(
     file_path: Path,
     duration_seconds: Optional[float] = None,
+    source_language: Optional[str] = None,
 ) -> TranscriptionResponse:
     api_key = settings.bhashini_api_key.strip()
     if not api_key:
@@ -192,12 +215,13 @@ def transcribe_with_bhashini(
             status_code=503,
         )
 
+    lang, service_id = _resolve_language_and_service(source_language)
     chunks = _chunk_wav_on_silence(file_path)
     segments: list[TranscriptSegment] = []
     text_parts: list[str] = []
 
     for start_s, end_s, wav_bytes in chunks:
-        text = _call_bhashini_asr(wav_bytes)
+        text = _call_bhashini_asr(wav_bytes, lang, service_id)
         if not text:
             continue
         segments.append(
@@ -216,15 +240,15 @@ def transcribe_with_bhashini(
 
     return TranscriptionResponse(
         success=True,
-        language=settings.bhashini_source_language,
+        language=lang,
         language_probability=None,
         duration_seconds=final_duration,
         full_text=" ".join(text_parts),
         segments=segments,
-        model=settings.bhashini_asr_service_id,
+        model=service_id,
         model_configuration=AsrModelConfiguration(
             engine="bhashini",
-            model=settings.bhashini_asr_service_id,
+            model=service_id,
             device="cloud-api",
             compute_type="inference",
             task="transcribe",

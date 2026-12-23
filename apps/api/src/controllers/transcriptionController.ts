@@ -126,9 +126,14 @@ export async function startTranscription(
     const preparedPath = storageService.resolveSafePath(
       recording.preparedAudioStorageKey
     );
+    const requestedLang =
+      req.body?.language === "hi" || req.body?.language === "en"
+        ? (req.body.language as "en" | "hi")
+        : undefined;
     const result = await transcribeAudioWithAiService(
       preparedPath,
-      "prepared.wav"
+      "prepared.wav",
+      requestedLang
     );
 
     attempt.language = result.language;

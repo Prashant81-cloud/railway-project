@@ -103,7 +103,10 @@ def _logprob_to_confidence(avg_logprob: Optional[float]) -> Optional[float]:
         return None
 
 
-def transcribe_prepared_audio(file_path: Path) -> TranscriptionResponse:
+def transcribe_prepared_audio(
+    file_path: Path,
+    language: Optional[str] = None,
+) -> TranscriptionResponse:
     if not file_path.exists() or file_path.stat().st_size == 0:
         raise AsrServiceError("Prepared audio file is empty or missing.", status_code=400)
 
@@ -115,7 +118,9 @@ def transcribe_prepared_audio(file_path: Path) -> TranscriptionResponse:
         and settings.bhashini_api_key.strip()
     ):
         try:
-            return transcribe_with_bhashini(file_path, duration_seconds)
+            return transcribe_with_bhashini(
+                file_path, duration_seconds, source_language=language
+            )
         except BhashiniAsrError as exc:
             raise AsrServiceError(exc.message, status_code=exc.status_code) from exc
 

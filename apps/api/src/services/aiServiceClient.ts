@@ -163,7 +163,8 @@ export async function prepareAudioWithAiService(
 
 export async function transcribeAudioWithAiService(
   preparedFilePath: string,
-  filename: string
+  filename: string,
+  language?: "en" | "hi"
 ): Promise<AsrTranscriptionResult> {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), env.aiTranscribeTimeoutMs);
@@ -173,6 +174,9 @@ export async function transcribeAudioWithAiService(
     const formData = new FormData();
     const blob = new Blob([fileBytes], { type: "audio/wav" });
     formData.append("file", blob, filename);
+    if (language === "en" || language === "hi") {
+      formData.append("language", language);
+    }
 
     const response = await fetch(`${env.aiServiceUrl}/transcribe`, {
       method: "POST",

@@ -13,7 +13,7 @@ export async function getRecordingTranscription(
 
 export async function startRecordingTranscription(
   recordingId: string,
-  options?: { forceRetry?: boolean }
+  options?: { forceRetry?: boolean; language?: "en" | "hi" }
 ): Promise<{
   transcription: Transcription;
   message: string;
@@ -26,7 +26,10 @@ export async function startRecordingTranscription(
     data: Transcription;
   }>(
     `/api/recordings/${encodeURIComponent(recordingId)}/transcribe`,
-    { forceRetry: Boolean(options?.forceRetry) },
+    {
+      forceRetry: Boolean(options?.forceRetry),
+      ...(options?.language ? { language: options.language } : {}),
+    },
     { timeout: 310000 }
   );
 

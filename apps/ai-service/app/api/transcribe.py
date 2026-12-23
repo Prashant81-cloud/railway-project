@@ -2,7 +2,9 @@ import shutil
 import tempfile
 from pathlib import Path
 
-from fastapi import APIRouter, File, UploadFile
+from typing import Optional
+
+from fastapi import APIRouter, File, Form, UploadFile
 from fastapi.responses import JSONResponse
 
 from app.core.config import settings
@@ -13,7 +15,10 @@ router = APIRouter(tags=["Transcription"])
 
 
 @router.post("/transcribe", response_model=TranscriptionResponse)
-async def transcribe_audio(file: UploadFile = File(...)):
+async def transcribe_audio(
+    file: UploadFile = File(...),
+    language: Optional[str] = Form(None),
+):
     filename = file.filename or ""
     extension = Path(filename).suffix.lower()
 
@@ -62,7 +67,7 @@ async def transcribe_audio(file: UploadFile = File(...)):
                 },
             )
 
-        return transcribe_prepared_audio(input_path)
+        return transcribe_prepared_audio(input_path, language=language)
     except AsrServiceError as exc:
         return JSONResponse(
             status_code=exc.status_code,

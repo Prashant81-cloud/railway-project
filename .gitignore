@@ -1,0 +1,48 @@
+# Dependencies
+node_modules/
+apps/*/node_modules/
+
+# Builds
+dist/
+apps/*/dist/
+build/
+*.tsbuildinfo
+
+# Environment & secrets
+.env
+*.env
+.env.local
+.env.*.local
+apps/*/.env
+apps/*/.env.local
+!.env.example
+!apps/*/.env.example
+
+# Local audio storage (preserve directory placeholder only)
+apps/api/storage/*
+!apps/api/storage/.gitkeep
+
+# Python
+.venv/
+venv/
+apps/*/.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Logs & temporary files
+*.log
+npm-debug.log*
+yarn-debug.log*
+tmp/
+temp/
+
+# IDE & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Generated synthetic demo WAV files (regenerate via samples/generate_*.sh)
+samples/*.wav

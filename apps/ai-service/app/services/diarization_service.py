@@ -22,9 +22,19 @@ class DiarizationServiceError(Exception):
         self.status_code = status_code
 
 
+def _pyannote_available() -> bool:
+    try:
+        import pyannote.audio  # noqa: F401
+        return True
+    except ImportError:
+        return False
+
+
 def is_diarization_model_loaded() -> bool:
     if settings.diarization_engine.lower() == "lightweight":
         return True
+    if not _pyannote_available():
+        return True  # Automatic lightweight acoustic fallback is ready
     return _diarization_pipeline is not None
 
 
@@ -114,7 +124,7 @@ def diarize_prepared_audio(file_path: Path) -> DiarizationResponse:
     except AsrServiceError as exc:
         raise DiarizationServiceError(exc.message, status_code=exc.status_code) from exc
 
-    if settings.diarization_engine.lower() == "lightweight":
+    if settings.diarization_engine.lower() == "lightweight" or not _pyannote_available():
         from app.services.lightweight_diarization import diarize_lightweight
 
         return diarize_lightweight(file_path)

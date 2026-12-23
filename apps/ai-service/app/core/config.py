@@ -20,6 +20,7 @@ class Settings(BaseSettings):
     bhashini_source_language: str = "en"
     bhashini_asr_service_id: str = "ai4bharat/whisper-medium-en--gpu--t4"
     bhashini_timeout_seconds: int = 60
+    diarization_engine: str = "pyannote"
     diarization_model: str = "pyannote/speaker-diarization-community-1"
     diarization_device: str = "cpu"
     hf_token: str = ""

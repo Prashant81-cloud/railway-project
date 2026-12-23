@@ -23,6 +23,8 @@ class DiarizationServiceError(Exception):
 
 
 def is_diarization_model_loaded() -> bool:
+    if settings.diarization_engine.lower() == "lightweight":
+        return True
     return _diarization_pipeline is not None
 
 
@@ -111,6 +113,11 @@ def diarize_prepared_audio(file_path: Path) -> DiarizationResponse:
         validate_prepared_wav(file_path)
     except AsrServiceError as exc:
         raise DiarizationServiceError(exc.message, status_code=exc.status_code) from exc
+
+    if settings.diarization_engine.lower() == "lightweight":
+        from app.services.lightweight_diarization import diarize_lightweight
+
+        return diarize_lightweight(file_path)
 
     pipeline = _get_diarization_pipeline()
 

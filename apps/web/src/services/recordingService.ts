@@ -48,10 +48,14 @@ export async function getRecordingById(id: string): Promise<Recording> {
 export async function uploadRecording(
   file: File,
   metadata: UploadRecordingMetadata,
-  onProgress?: (percent: number) => void
+  onProgress?: (percent: number) => void,
+  language?: "en" | "hi"
 ): Promise<Recording> {
   const formData = new FormData();
   formData.append("audio", file);
+  if (language === "en" || language === "hi") {
+    formData.append("language", language);
+  }
 
   Object.entries(metadata).forEach(([key, value]) => {
     if (value.trim()) {

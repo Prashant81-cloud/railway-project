@@ -440,7 +440,7 @@ export function RecordingDetailPage() {
           </button>
           <button
             type="button"
-            onClick={() => void handleTranscribe(false)}
+            onClick={() => void handleTranscribe(transcriptionStatus === "COMPLETED")}
             disabled={!isPrepared || transcribing || preparing || diarizing}
             title={
               !isPrepared

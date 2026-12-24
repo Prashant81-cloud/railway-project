@@ -173,8 +173,16 @@ export async function createRecording(
       updatedValue: { title: recording.title, originalFilename: recording.originalFilename },
     });
     // Kick off full end-to-end pipeline in the background without blocking upload response
+    const uploadLanguage =
+      req.body?.language === "hi" || req.body?.language === "en"
+        ? (req.body.language as "en" | "hi")
+        : undefined;
     setImmediate(() => {
-      void runFullPipelineInBackground(String(recording._id), req.user);
+      void runFullPipelineInBackground(
+        String(recording._id),
+        req.user,
+        uploadLanguage
+      );
     });
   } catch (error) {
     await storageService.removeTempFile(file.path);

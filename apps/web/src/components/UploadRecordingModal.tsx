@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type DragEvent, type FormEvent } from "rea
 import axios from "axios";
 import { CheckCircle2, FileAudio, MapPin, Upload, X } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import { useLanguage } from "../context/LanguageContext";
 import { uploadRecording } from "../services/recordingService";
 import type { Recording, UploadRecordingMetadata } from "../types/recording";
 import { formatFileSize } from "../utils/format";
@@ -42,6 +43,7 @@ export function UploadRecordingModal({
   onUploaded,
 }: UploadRecordingModalProps) {
   const { user } = useAuth();
+  const { lang } = useLanguage();
   const inputRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [dragActive, setDragActive] = useState(false);
@@ -161,7 +163,7 @@ export function UploadRecordingModal({
     setProgress(0);
 
     try {
-      const created = await uploadRecording(file, metadata, setProgress);
+      const created = await uploadRecording(file, metadata, setProgress, lang);
       setSuccess(`Uploaded "${created.title}" successfully.`);
       onUploaded(created);
       setFile(null);

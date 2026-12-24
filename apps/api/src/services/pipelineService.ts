@@ -15,11 +15,15 @@ interface StepResult {
   body: { success?: boolean; message?: string; [key: string]: unknown };
 }
 
-function makeInternalReq(recordingId: string, user?: Request["user"]): Request {
+function makeInternalReq(
+  recordingId: string,
+  user?: Request["user"],
+  language?: "en" | "hi"
+): Request {
   return {
     params: { id: recordingId },
     query: {},
-    body: {},
+    body: language ? { language } : {},
     user,
     ip: "internal-pipeline",
     headers: {},
@@ -30,7 +34,8 @@ function makeInternalReq(recordingId: string, user?: Request["user"]): Request {
 async function runControllerStep(
   fn: (req: Request, res: Response) => Promise<void>,
   recordingId: string,
-  user?: Request["user"]
+  user?: Request["user"],
+  language?: "en" | "hi"
 ): Promise<StepResult> {
   return new Promise<StepResult>((resolve, reject) => {
     const result: StepResult = { statusCode: 200, body: {} };
@@ -51,7 +56,7 @@ async function runControllerStep(
       },
     } as unknown as Response;
 
-    fn(makeInternalReq(recordingId, user), mockRes).catch(reject);
+    fn(makeInternalReq(recordingId, user, language), mockRes).catch(reject);
   });
 }
 
@@ -76,7 +81,8 @@ const PIPELINE_STEPS: Array<{
  */
 export async function runFullPipelineInBackground(
   recordingId: string,
-  user?: Request["user"]
+  user?: Request["user"],
+  language?: "en" | "hi"
 ): Promise<void> {
   try {
     await Recording.findByIdAndUpdate(recordingId, {
@@ -86,7 +92,7 @@ export async function runFullPipelineInBackground(
 
     for (const step of PIPELINE_STEPS) {
       try {
-        const res = await runControllerStep(step.run, recordingId, user);
+        const res = await runControllerStep(step.run, recordingId, user, language);
         const failed = res.statusCode >= 400 || res.body?.success === false;
         if (failed) {
           const msg = `${step.label} failed: ${res.body?.message || `HTTP ${res.statusCode}`}`;
